@@ -1,0 +1,10 @@
+package {
+    name = "json_json5"
+    version = "0.1.0"
+    license = "MIT"
+}
+dependencies {}
+dev_dependencies {}
+build { entry = "json_json5.k" output = "build" }
+test { directory = "tests" }
+verification { directory = "verification" }
