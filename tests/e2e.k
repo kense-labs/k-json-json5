@@ -8,5 +8,6 @@ fn main() {
     assert(json_json5::read_relaxed("{x:1,'x':2}", 1, out, p, off) == 3 && p[..] == "/x");
     for bad in ["[,]", "{,}", "[1,,]", "'x", "/*", "1/**/2", "{x:NaN}"] { var tmp = str(""); assert(json_json5::read_relaxed(bad, 2, out, tmp, off) != 0 && out.len == size); }
     var other = str(""); assert(json_json5::read_relaxed(s, 2, other, p, off) == 0 && out[..] == other[..]);
+    var cont = str(""); assert(json_json5::read_relaxed("{a:'😀\\\r\nb'}", 2, cont, p, off) == 0);
     print("E2E OK");
 }
