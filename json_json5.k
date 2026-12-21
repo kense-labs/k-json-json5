@@ -2,7 +2,7 @@ namespace json_json5;
 import std;
 import .internal.tree;
 import .internal.text_utf8;
-fn json5_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "unclosed comment"; } return tree::message(rc); }
+inline fn json5_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "unclosed comment"; } return tree::message(rc); }
 fn first(c: u8) -> bool { return c == 95 || c == 36 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
 fn quoted(s: const u8[:], p: i64&, buf: u8[>..]&) -> bool {
     let quote = s[p]; p += 1; buf.push(34);
