@@ -2,9 +2,12 @@ namespace json_json5;
 import std;
 import .internal.tree;
 import .internal.text_utf8;
+
 inline fn json5_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "unclosed comment"; } return tree::message(rc); }
-fn first(c: u8) -> bool { return c == 95 || c == 36 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
-fn quoted(s: const u8[:], p: i64&, buf: u8[>..]&) -> bool {
+
+inline fn first(c: u8) -> bool { return c == 95 || c == 36 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
+
+inline fn quoted(s: const u8[:], p: i64&, buf: u8[>..]&) -> bool {
     let quote = s[p]; p += 1; buf.push(34);
     while p < s.len {
         let c = s[p]; p += 1;
@@ -19,7 +22,8 @@ fn quoted(s: const u8[:], p: i64&, buf: u8[>..]&) -> bool {
     }
     return false;
 }
-fn normalize(s: const u8[:], buf: u8[>..]&, offset: i64&) -> i64 {
+
+inline fn normalize(s: const u8[:], buf: u8[>..]&, offset: i64&) -> i64 {
     var p = 0; var last: u8 = 0; var comma = -1;
     while p < s.len {
         offset = p; let c = s[p];
@@ -43,9 +47,56 @@ fn normalize(s: const u8[:], buf: u8[>..]&, offset: i64&) -> i64 {
     }
     return 0;
 }
+
 fn read_relaxed(src: const u8[:], limit: i64, out: u8[>..]&, path: u8[>..]&, offset: i64&) -> i64 {
     path.clear(); offset = 0; if !text_utf8::valid(src) { return 4; }
     var buf = str(""); let err = normalize(src, buf, offset); if err != 0 { return err; }
     var nodes: tree::Node[>..] = []; var keys = str(""); let rc = tree::parse(buf, limit, nodes, keys, path, offset);
     if rc == 0 { out.append(buf); } return rc;
+}
+
+inline fn to_json(src: const u8[:], limit: i64) -> u8[>..], i64 {
+    var out: u8[>..] = [];
+    var path: u8[>..] = [];
+    var off: i64 = 0;
+    let rc = read_relaxed(src, limit, out, path, off);
+    return out, rc;
+}
+
+inline fn is_valid_json5(src: const u8[:], limit: i64) -> bool {
+    var out: u8[>..] = [];
+    var path: u8[>..] = [];
+    var off: i64 = 0;
+    return read_relaxed(src, limit, out, path, off) == 0;
+}
+
+inline fn has_json5_extensions(src: const u8[:]) -> bool {
+    var i: i64 = 0;
+    var last: u8 = 0;
+    while i < src.len {
+        let c = src[i];
+        if c == 32 || c == 9 || c == 10 || c == 13 { i += 1; continue; }
+        if c == 34 {
+            i += 1;
+            while i < src.len {
+                if src[i] == 92 { i += 2; continue; }
+                if src[i] == 34 { i += 1; break; }
+                i += 1;
+            }
+            last = 34;
+            continue;
+        }
+        if c == 39 { return true; }
+        if c == 47 && i + 1 < src.len && (src[i + 1] == 47 || src[i + 1] == 42) { return true; }
+        if (c == 93 || c == 125) && last == 44 { return true; }
+        if first(c) && (last == 123 || last == 44) {
+            var j = i;
+            while j < src.len && (first(src[j]) || ascii::is_digit(src[j])) { j += 1; }
+            while j < src.len && (src[j] == 32 || src[j] == 9 || src[j] == 10 || src[j] == 13) { j += 1; }
+            if j < src.len && src[j] == 58 { return true; }
+        }
+        last = c;
+        i += 1;
+    }
+    return false;
 }

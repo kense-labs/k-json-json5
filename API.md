@@ -1,15 +1,11 @@
-# 宽松语法解析接口草案
+# `json_json5` API
 
-建议导入名为 `json_json5`。以下为讨论用伪签名，未承诺 K ABI。
+Namespace: `json_json5`
 
-```text
-read_relaxed(input, options) -> Result
-json5_diagnostic(error) -> Diagnostic
-```
+## Public Functions
 
-| 契约 | 含义 |
-| --- | --- |
-| 输入 | 文档节点与选项，首个夹具使用「为宽松语法解析构造最小有效文档节点与选项，调用 read_relaxed。对照组覆盖对象、数组、空值和 Unicode 键」 |
-| 成功 | 返回节点或结构化错误，可按[验收用例](ACCEPTANCE.md)复核 |
-| 失败 | 保留错误分类和出错上下文。嵌套超限时终止并报告路径 |
-| 生命周期 | 调用方持有输入。跨调用保存的数据须显式复制或转移所有权 |
+- `json5_diagnostic(rc: i64) -> const u8[:]` — Returns a human-readable error message for status code `rc`.
+- `read_relaxed(src: const u8[:], limit: i64, out: u8[>..]&, path: u8[>..]&, offset: i64&) -> i64` — Parses JSON5 `src` (comments, single-quoted strings, unquoted keys, trailing commas) with nesting limit `limit`, appending normalized strict JSON to `out` on success (`rc == 0`).
+- `to_json(src: const u8[:], limit: i64) -> u8[>..], i64` — Convenience wrapper returning `(strict_json, rc)`.
+- `is_valid_json5(src: const u8[:], limit: i64) -> bool` — Returns `true` if `src` is valid JSON5 within `limit`.
+- `has_json5_extensions(src: const u8[:]) -> bool` — Returns `true` if `src` uses JSON5-only syntax (comments, single quotes, trailing commas, or unquoted keys) outside double-quoted strings.

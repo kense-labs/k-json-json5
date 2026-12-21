@@ -2,6 +2,12 @@
 
 All notable changes to `k-json-json5` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added `to_json`, `is_valid_json5`, and `has_json5_extensions`.
+- Inlined hot-path helpers (`first`, `quoted`, `normalize`).
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

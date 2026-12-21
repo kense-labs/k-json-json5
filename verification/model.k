@@ -1,8 +1,10 @@
 import std;
 import json_json5 from "..";
+
 fn law(index: i64, expected: bool, actual: bool, post: bool) {
     print(index, " ", if expected { 1 } else { 0 }, " ", if actual { 1 } else { 0 }, " ", if post { 1 } else { 0 });
 }
+
 fn main() {
     var k = 0;
     for comment in ["", "/*c*/", "//c\n"] { for suffix in ["", ",", ",,"] { for limit in 3 { for i in 5 {
@@ -13,4 +15,5 @@ fn main() {
         let valid = limit == 2 && suffix != ",,"; let ok = if valid { out[..] == want[..] } else { out[..] == "!" && (if suffix == ",," { rc == 1 } else { rc == 2 && (if limit == 1 { p[..] == "/a" } else { p.len == 0 }) }) };
         law(k, valid, rc == 0, ok); k += 1;
     } } } }
+    law(k, true, json_json5::is_valid_json5("{a:1,}", 2), json_json5::has_json5_extensions("{a:1,}") && !json_json5::has_json5_extensions("{\"a\":1}"));
 }
